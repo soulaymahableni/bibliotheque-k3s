@@ -1,0 +1,10 @@
+# K3s local : images construites sur la machine puis importées dans K3s, HTTP simple.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - { name: bibliocloud/frontend, newTag: local }
+  - { name: bibliocloud/auth-service, newTag: local }
+  - { name: bibliocloud/catalog-service, newTag: local }
+  - { name: bibliocloud/loan-service, newTag: local }

@@ -1,0 +1,21 @@
+# Production : images publiées par la CI sur GHCR, nom de domaine, HTTPS obligatoire.
+# À adapter : OWNER (compte GitHub en minuscules), newTag et l'hôte dans ingress-tls.yaml.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bibliocloud
+resources:
+  - ../../base
+  - https-redirect.yaml
+images:
+  - { name: bibliocloud/frontend, newName: ghcr.io/OWNER/bibliocloud-frontend, newTag: 1.0.0 }
+  - { name: bibliocloud/auth-service, newName: ghcr.io/OWNER/bibliocloud-auth-service, newTag: 1.0.0 }
+  - { name: bibliocloud/catalog-service, newName: ghcr.io/OWNER/bibliocloud-catalog-service, newTag: 1.0.0 }
+  - { name: bibliocloud/loan-service, newName: ghcr.io/OWNER/bibliocloud-loan-service, newTag: 1.0.0 }
+patches:
+  - path: ingress-tls.yaml
+    target: { kind: Ingress, name: bibliocloud }
+configMapGenerator:
+  - name: catalog-config
+    behavior: merge
+    literals:
+      - SEED_DATA=false

@@ -1,0 +1,23 @@
+# Traefik est l'Ingress Controller fourni avec K3s.
+# Les routes /internal du catalogue ne figurent pas ici : elles restent dans le cluster.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bibliocloud
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /api/auth
+            pathType: Prefix
+            backend: { service: { name: auth-service, port: { name: http } } }
+          - path: /api/books
+            pathType: Prefix
+            backend: { service: { name: catalog-service, port: { name: http } } }
+          - path: /api/loans
+            pathType: Prefix
+            backend: { service: { name: loan-service, port: { name: http } } }
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: frontend, port: { name: http } } }

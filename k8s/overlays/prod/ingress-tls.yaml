@@ -1,0 +1,12 @@
+- op: add
+  path: /metadata/annotations
+  value:
+    traefik.ingress.kubernetes.io/router.middlewares: bibliocloud-https-redirect@kubernetescrd
+- op: add
+  path: /spec/rules/0/host
+  value: bibliocloud.example.com
+- op: add
+  path: /spec/tls
+  value:
+    - hosts: [bibliocloud.example.com]
+      secretName: bibliocloud-tls
