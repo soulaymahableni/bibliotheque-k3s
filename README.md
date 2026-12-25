@@ -127,3 +127,20 @@ La CI (`.github/workflows/ci.yml`) lance ces tests, puis déploie l'application 
 - PostgreSQL et MongoDB tournent en un seul exemplaire et ne sont pas sauvegardés. En production, prévoir des sauvegardes et un opérateur (CloudNativePG, par exemple).
 - Les Secrets Kubernetes sont encodés, pas chiffrés : démarrer K3s avec `--secrets-encryption`.
 - Les ISBN du catalogue de démonstration sont donnés à titre d'exemple.
+
+## Déploiement réalisé : cluster K3s de 3 nœuds
+
+| Nœud | Rôle | Adresse |
+|---|---|---|
+| k3s-master | control-plane | 192.168.56.10 |
+| k3s-worker1 | worker | 192.168.56.11 |
+| k3s-worker2 | worker | 192.168.56.12 |
+
+Sans registre d'images, les 4 images sont importées sur **chaque** nœud
+(`docker save`, `scp`, puis `k3s ctr images import`), car un pod peut démarrer sur n'importe lequel.
+
+### Problème rencontré : PostgreSQL et AppArmor
+
+Sur Ubuntu 26.04, `postgres-0` échouait avec `could not send stop signal: Permission denied`.
+Le profil AppArmor de containerd (avant 2.3.8) bloque les signaux entre les processus d'un même conteneur.
+Solution : lancer `sudo bash scripts/fix-apparmor.sh` sur chaque nœud. AppArmor reste actif.
